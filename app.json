@@ -16,6 +16,7 @@
     },
     "android": {
       "package": "com.kaoticchainz.worthit",
+      "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#C2185B",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

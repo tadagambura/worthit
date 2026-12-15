@@ -42,10 +42,17 @@ export function storedKeys(prefix: string): string[] {
   return kv.keys().filter((k) => k.startsWith(prefix + '.'));
 }
 
+const wipeHooks = new Set<() => void>();
+/** Runs when someone deletes all their data: for files kept outside the stores, like photos. */
+export function onWipe(fn: () => void): void {
+  wipeHooks.add(fn);
+}
+
 /** Wipe all of this app's data on the device and reset every store in memory. */
 export function wipeAll(prefix: string): void {
   for (const k of storedKeys(prefix)) kv.remove(k);
   for (const r of registry) r.reset();
+  for (const fn of wipeHooks) fn();
   for (const k of storedKeys(prefix)) kv.remove(k); // resets above may re-persist defaults
 }
 

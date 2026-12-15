@@ -152,7 +152,7 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
     primary: { bg: c.primary, fg: c.primaryText, border: c.primary },
     accent: { bg: c.accent, fg: c.accentText, border: c.accent },
     secondary: { bg: c.surface, fg: c.text, border: c.border },
-    ghost: { bg: 'transparent', fg: c.primary, border: 'transparent' },
+    ghost: { bg: 'transparent', fg: c.link, border: 'transparent' },
     danger: { bg: 'transparent', fg: c.danger, border: c.danger },
   }[variant];
   const off = disabled || loading;

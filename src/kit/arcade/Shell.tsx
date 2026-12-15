@@ -140,7 +140,7 @@ export function GameShell({ catalog, game, pack, daily, onExit }: { catalog: Arc
   if (phase === 'countdown') {
     return (
       <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 320 }} accessibilityLiveRegion="assertive">
-        <Text style={{ fontFamily: font.display, fontSize: 96, color: c.primary }}>{count > 0 ? count : 'Go!'}</Text>
+        <Text style={{ fontFamily: font.display, fontSize: 96, color: c.link }}>{count > 0 ? count : 'Go!'}</Text>
       </View>
     );
   }

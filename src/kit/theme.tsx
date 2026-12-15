@@ -23,6 +23,12 @@ export type Palette = {
   focus: string;
 };
 
+/**
+ * `link` is the theme colour for text and icons on a page, card or tinted card: always at least
+ * 4.5:1. `primary` is for fills; some themes (lime, yellow) are far too pale to read as text.
+ */
+export type ThemePalette = Palette & { link: string };
+
 export type Plan = { id: 'yearly' | 'monthly' | 'lifetime'; label: string; price: string; note?: string };
 
 export type Brand = {
@@ -55,7 +61,7 @@ export type Theme = {
   themeId: string;
   /** What the person picked, kept even while it's locked so it comes back with Premium. */
   chosenTheme: string | undefined;
-  c: Palette;
+  c: ThemePalette;
   dark: boolean;
   radius: number;
   space: (n: number) => number;
@@ -80,7 +86,7 @@ export function ThemeProvider({ brand, children }: { brand: Brand; children: Rea
       brand,
       themeId,
       chosenTheme: chosen,
-      c: dark ? p.dark : p.light,
+      c: { link: (dark ? p.dark : p.light).text, ...(dark ? p.dark : p.light) },
       dark,
       radius: brand.radius,
       space: (n: number) => n * 4,

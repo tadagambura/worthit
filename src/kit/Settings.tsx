@@ -19,7 +19,7 @@ import { disableReminder, enableDailyReminder, reminderError, remindersSupported
 import { TEST_MODE } from './Root';
 import { useTheme } from './theme';
 import { swatch, themeIsFree, THEMES } from './themes';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Body, Button, Card, Chip, Divider, Field, H1, ListRow, Muted, Note, Row, Screen, Section, Sheet, Toggle } from './ui';
 
@@ -33,6 +33,14 @@ const WEEKDAYS = [
   { n: 7, label: 'Sat' },
   { n: 1, label: 'Sun' },
 ];
+/** Phones back apps up to the owner's own Google or iCloud account, unless the app opts out (Android). */
+export function backupNote(os: string = Platform.OS, allowBackup: boolean | undefined = Constants.expoConfig?.android?.allowBackup): string {
+  if (os === 'web') return '';
+  return os === 'android' && allowBackup === false
+    ? "It's also left out of your phone's cloud backup, so it may not move to a new phone by itself."
+    : "Your phone's own backup may include it, if you have that switched on.";
+}
+
 const label = (h: number) => (h === 12 ? '12pm' : h < 12 ? `${h}am` : `${h - 12}pm`);
 
 export function KitSettings({ children, reminder, onDataDeleted }: { children?: ReactNode; reminder?: { title: string; body: string; explain: string; weekly?: boolean }; onDataDeleted?: () => void }) {
@@ -91,9 +99,9 @@ export function KitSettings({ children, reminder, onDataDeleted }: { children?: 
                 accessibilityLabel={`${t.name}${t.id === brand.defaultTheme ? ' (default)' : ''}${locked ? ', Premium' : ''}`}
                 onPress={() => (locked ? setPaywall('app_premium') : prefs.setTheme(t.id === brand.defaultTheme ? undefined : t.id))}
                 testID={`theme-${t.id}`}
-                style={{ alignItems: 'center', width: 64, gap: 4, opacity: locked ? 0.55 : 1 }}
+                style={{ alignItems: 'center', width: 64, gap: 4 }}
               >
-                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: swatch(t.id), borderWidth: on ? 4 : 2, borderColor: on ? c.text : c.border, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: swatch(t.id), borderWidth: on ? 4 : 2, borderColor: on ? c.text : c.border, alignItems: 'center', justifyContent: 'center', opacity: locked ? 0.55 : 1 }}>
                   {locked ? <Ionicons name="lock-closed" size={14} color={c.text} /> : null}
                 </View>
                 <Text style={{ fontSize: 11, color: c.textMuted, textAlign: 'center' }} numberOfLines={1}>
@@ -232,7 +240,7 @@ export function KitSettings({ children, reminder, onDataDeleted }: { children?: 
 
       <Section title="Your data">
         <Card>
-          <Muted>Everything is stored on this device. Nothing is uploaded unless you turn on a cloud feature.</Muted>
+          <Muted>{`Everything you add is stored on this device, and we never get a copy. ${backupNote()}`}</Muted>
           <ListRow
             icon="download-outline"
             title="Export my data"

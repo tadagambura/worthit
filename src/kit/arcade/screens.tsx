@@ -224,7 +224,7 @@ export function ArcadeGame() {
         </Stack>
       ) : !pack ? (
         <Row gap={10} style={{ justifyContent: 'center', padding: 40 }}>
-          <ActivityIndicator color={c.primary} />
+          <ActivityIndicator color={c.link} />
           <Muted>{game.pack ? `Getting ${game.name} (${kb(game.pack.bytes)})…` : 'Loading…'}</Muted>
         </Row>
       ) : (

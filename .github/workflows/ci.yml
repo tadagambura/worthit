@@ -8,6 +8,7 @@ permissions:
 jobs:
   secret-scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with:
@@ -22,6 +23,7 @@ jobs:
         run: '"$RUNNER_TEMP/gitleaks" git --redact --verbose .'
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -38,6 +40,6 @@ jobs:
         env:
           EXPO_PUBLIC_TEST_MODE: '1'
       - name: Journey tests (Chrome, phone viewport)
-        run: npx playwright test e2e/journey.spec.ts e2e/arcade.spec.ts e2e/gems.spec.ts
+        run: npx playwright test e2e/first-run.spec.ts e2e/payments.spec.ts e2e/journey.spec.ts e2e/arcade.spec.ts e2e/gems.spec.ts
         env:
           CI: '1'

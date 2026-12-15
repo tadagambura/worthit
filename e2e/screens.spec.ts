@@ -7,7 +7,7 @@ test('screens', async ({ page }) => {
   test.skip(!process.env.SCREENS, 'set SCREENS=1 to capture');
   await page.goto('/');
   await page.getByTestId('intro').waitFor();
-  for (let i = 0; i < 3; i++) await page.getByTestId('intro-next').click();
+  await page.getByTestId('intro-skip').click();
   const people: [string, number[]][] = [['Gym guy', [4, 5, 4, 5, 4, 3]], ['Bumble Sam', [2, 1, 2, 3, 2, 2]], ['Festival Jo', [3, 3, 4, 4, 4, 2]]];
   for (const [name, r] of people) {
     await page.goto('/person/new');

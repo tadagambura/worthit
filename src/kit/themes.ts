@@ -4,7 +4,7 @@
 // in Settings. Six are free in every app (freeThemes); the rest come with Premium. The theme also
 // picks the app icon colour where the phone supports alternate icons (appIcon.ts). Palettes are generated from a hue and then nudged until they pass WCAG AA contrast
 // in both light and dark mode, so no theme can ship unreadable text (kit tests enforce this).
-import type { Palette } from './theme';
+import type { Palette, ThemePalette } from './theme';
 
 export type ThemeDef = {
   id: string;
@@ -119,7 +119,7 @@ const FIXED = {
   dark: { success: '#7FD99A', warning: '#F3B44C', danger: '#FF8A80' },
 };
 
-export function makePalettes(t: ThemeDef): { light: Palette; dark: Palette } {
+export function makePalettes(t: ThemeDef): { light: ThemePalette; dark: ThemePalette } {
   if (t.mono) return monoPalettes(t);
   const { hue: h, sat: s, accentHue: ah } = t;
   const lightBg = hsl(h, Math.min(40, s), 97);
@@ -127,15 +127,17 @@ export function makePalettes(t: ThemeDef): { light: Palette; dark: Palette } {
   const lightPrimary = t.ink ? fit(h, s, 52, lightText, 4.8, 1) : fit(h, s, t.depth ?? 42, '#FFFFFF', 4.6, -1);
   const lightPrimaryText = t.ink ? lightText : '#FFFFFF';
   const lightAccent = fit(ah, 80, 52, lightText, 4.6, 1);
-  const light: Palette = {
+  const lightAlt = hsl(h, Math.min(45, s), 92);
+  const light: ThemePalette = {
     bg: lightBg,
     surface: '#FFFFFF',
-    surfaceAlt: hsl(h, Math.min(45, s), 92),
+    surfaceAlt: lightAlt,
     text: lightText,
-    textMuted: fit(h, Math.min(12, s), 40, lightBg, 4.8, -1),
+    textMuted: fit(h, Math.min(12, s), 40, lightAlt, 4.6, -1),
     border: hsl(h, Math.min(30, s), 85),
     primary: lightPrimary,
     primaryText: lightPrimaryText,
+    link: t.ink ? lightText : fit(h, s, t.depth ?? 42, lightAlt, 4.6, -1),
     accent: lightAccent,
     accentText: lightText,
     focus: t.ink ? lightText : lightPrimary,
@@ -145,15 +147,17 @@ export function makePalettes(t: ThemeDef): { light: Palette; dark: Palette } {
   const darkText = hsl(h, Math.min(30, s), 94);
   const darkPrimaryText = hsl(h, Math.min(45, s), 9);
   const darkPrimary = fit(h, Math.min(80, s + 10), 68, darkPrimaryText, 4.8, 1);
-  const dark: Palette = {
+  const darkAlt = hsl(h, Math.min(22, s), 16);
+  const dark: ThemePalette = {
     bg: darkBg,
     surface: hsl(h, Math.min(24, s), 11),
-    surfaceAlt: hsl(h, Math.min(22, s), 16),
+    surfaceAlt: darkAlt,
     text: darkText,
-    textMuted: fit(h, Math.min(14, s), 66, darkBg, 4.8, 1),
+    textMuted: fit(h, Math.min(14, s), 66, darkAlt, 4.6, 1),
     border: hsl(h, Math.min(20, s), 23),
     primary: darkPrimary,
     primaryText: darkPrimaryText,
+    link: fit(h, Math.min(80, s + 10), 68, darkAlt, 4.6, 1),
     accent: fit(ah, 80, 66, darkPrimaryText, 4.8, 1),
     accentText: darkPrimaryText,
     focus: darkPrimary,
@@ -162,9 +166,9 @@ export function makePalettes(t: ThemeDef): { light: Palette; dark: Palette } {
   return { light, dark };
 }
 
-function monoPalettes(t: ThemeDef): { light: Palette; dark: Palette } {
+function monoPalettes(t: ThemeDef): { light: ThemePalette; dark: ThemePalette } {
   if (t.mono === 'white') {
-    const p: Palette = {
+    const p: ThemePalette = {
       bg: '#FFFFFF',
       surface: '#FFFFFF',
       surfaceAlt: '#F2F2F2',
@@ -173,6 +177,7 @@ function monoPalettes(t: ThemeDef): { light: Palette; dark: Palette } {
       border: '#DDDDDD',
       primary: '#1A1A1A',
       primaryText: '#FFFFFF',
+      link: '#1A1A1A',
       accent: fit(t.accentHue, 80, 52, '#111111', 4.6, 1),
       accentText: '#111111',
       focus: '#1A1A1A',
@@ -180,7 +185,7 @@ function monoPalettes(t: ThemeDef): { light: Palette; dark: Palette } {
     };
     return { light: p, dark: p };
   }
-  const p: Palette = {
+  const p: ThemePalette = {
     bg: '#000000',
     surface: '#0E0E0E',
     surfaceAlt: '#1A1A1A',
@@ -189,6 +194,7 @@ function monoPalettes(t: ThemeDef): { light: Palette; dark: Palette } {
     border: '#2A2A2A',
     primary: '#FFFFFF',
     primaryText: '#000000',
+    link: '#FFFFFF',
     accent: fit(t.accentHue, 85, 60, '#000000', 4.8, 1),
     accentText: '#000000',
     focus: '#FFFFFF',
@@ -212,8 +218,8 @@ export function swatch(id: string): string {
   return palettesFor(id)!.light.primary;
 }
 
-const cache = new Map<string, { light: Palette; dark: Palette }>();
-export function palettesFor(id: string): { light: Palette; dark: Palette } | null {
+const cache = new Map<string, { light: ThemePalette; dark: ThemePalette }>();
+export function palettesFor(id: string): { light: ThemePalette; dark: ThemePalette } | null {
   const def = THEMES.find((t) => t.id === id);
   if (!def) return null;
   let p = cache.get(id);

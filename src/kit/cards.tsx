@@ -90,7 +90,7 @@ export function CardView({ card, app, onDone }: { card: LearnCard; app: string; 
       <H2>{card.title}</H2>
       <Body>{card.body}</Body>
       <Pressable accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(card.source.url)}>
-        <Muted color={c.primary}>{`Source: ${card.source.name} ↗`}</Muted>
+        <Muted color={c.link}>{`Source: ${card.source.name} ↗`}</Muted>
       </Pressable>
       {card.quiz ? (
         <Stack gap={8}>
