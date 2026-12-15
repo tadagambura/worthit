@@ -91,6 +91,7 @@ export function PaywallSheet({
   }, [visible, initialLine, game, reason, mode, loadProducts]);
 
   const items = products.items;
+  const soon = mode === 'unavailable' || products.status === 'soon';
   const subs = useMemo(() => items.filter((p) => p.line === (tab === 'all_access' ? 'all_access' : 'app_premium')), [items, tab]);
   const monthly = subs.find((p) => p.period === 'monthly');
   const annual = subs.find((p) => p.period === 'annual');
@@ -125,7 +126,7 @@ export function PaywallSheet({
 
   if (done) {
     return (
-      <Sheet visible={visible} onClose={onClose} title="You're all set" testID="paywall">
+      <Sheet visible={visible} onClose={onClose} title="Unlocked" testID="paywall">
         <Stack gap={14}>
           <View style={{ alignItems: 'center', gap: 8 }}>
             <Ionicons name="checkmark-circle" size={56} color={c.success} />
@@ -206,7 +207,7 @@ export function PaywallSheet({
     <Sheet visible={visible} onClose={onClose} title={tab === 'game' && game ? `${game.emoji ?? '🎮'} ${game.name}` : `${brand.name} Premium`} testID="paywall">
       <Stack gap={14}>
         {mode === 'test' ? <Note tone="warning">Test mode: no real purchase. This build isn't connected to the App Store or Google Play.</Note> : null}
-        {mode === 'unavailable' ? <Note>Purchases are coming soon. Everything in the free version keeps working.</Note> : null}
+        {soon ? <Note>Purchases are coming soon. Everything in the free version keeps working.</Note> : null}
         {access.billingIssue ? (
           <Note tone="warning">{"Your last payment didn't go through. You keep everything for now while the store retries. Update your payment details to stay subscribed."}</Note>
         ) : null}
@@ -235,7 +236,7 @@ export function PaywallSheet({
           <View style={{ flexDirection: 'row', gap: 10 }} accessible accessibilityLabel="Free versus Premium">
             <View style={{ flex: 1, gap: 6, padding: 12, borderRadius: radius, backgroundColor: c.surfaceAlt }}>
               <Strong>Free</Strong>
-              {(brand.freeFeatures ?? ['All the core features', 'Your data stays on your phone', 'No account needed']).map((f) => (
+              {(brand.freeFeatures ?? ['All the core features', 'Your data is stored on your phone', 'No account needed']).map((f) => (
                 <Row key={f} gap={6} style={{ alignItems: 'flex-start' }}>
                   <Ionicons name="checkmark" size={16} color={c.textMuted} />
                   <Muted style={{ flex: 1 }}>{f}</Muted>
@@ -266,13 +267,13 @@ export function PaywallSheet({
         {tab !== 'all_access' ? gamesCompare : null}
         {crossApp}
 
-        {mode === 'unavailable' ? null : signInPanel ? (
+        {soon ? null : signInPanel ? (
           signInPanel
         ) : !check.ok ? (
           <Note>{check.message}</Note>
         ) : products.status === 'loading' || products.status === 'idle' ? (
           <Row gap={10} style={{ justifyContent: 'center', padding: 12 }}>
-            <ActivityIndicator color={c.primary} />
+            <ActivityIndicator color={c.link} />
             <Muted>Getting prices from the store…</Muted>
           </Row>
         ) : !selected ? (
@@ -323,10 +324,10 @@ export function PaywallSheet({
             : `${tab === 'all_access' && passStep ? `The ${passStep.priceString} is a one-off payment and never renews; the store asks you to confirm it first, then the subscription. ` : ''}Subscriptions are charged to your ${store} and renew automatically at the price shown unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in your ${store} subscription settings. Cancelling keeps all your data and any games you bought.`}
         </Muted>
         <Row gap={16} style={{ justifyContent: 'center' }}>
-          <Text accessibilityRole="link" style={{ color: c.primary }} onPress={() => WebBrowser.openBrowserAsync(brand.termsUrl)}>
+          <Text accessibilityRole="link" style={{ color: c.link }} onPress={() => WebBrowser.openBrowserAsync(brand.termsUrl)}>
             Terms
           </Text>
-          <Text accessibilityRole="link" style={{ color: c.primary }} onPress={() => WebBrowser.openBrowserAsync(brand.privacyUrl)}>
+          <Text accessibilityRole="link" style={{ color: c.link }} onPress={() => WebBrowser.openBrowserAsync(brand.privacyUrl)}>
             Privacy
           </Text>
         </Row>

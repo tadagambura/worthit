@@ -4,6 +4,7 @@ import { formatGBP, parseGBP, splitEvenly, toInput } from '../money';
 import { computeStreak, streakMessage } from '../streak';
 import { contrast, makePalettes, THEMES } from '../themes';
 import { optionOrder } from '../cards';
+import { beginFirstVisit, endFirstVisit, whenFirstVisitOver } from '../startup/state';
 
 describe('dates', () => {
   test('adds days across month, year and BST boundaries', () => {
@@ -134,7 +135,10 @@ describe('themes', () => {
     for (const p of [light, dark]) {
       expect(contrast(p.text, p.bg)).toBeGreaterThanOrEqual(7);
       expect(contrast(p.textMuted, p.bg)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(p.textMuted, p.surface)).toBeGreaterThanOrEqual(4.5);
+      for (const on of [p.bg, p.surface, p.surfaceAlt]) {
+        expect(contrast(p.textMuted, on)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(p.link, on)).toBeGreaterThanOrEqual(4.5);
+      }
       expect(contrast(p.primaryText, p.primary)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(p.accentText, p.accent)).toBeGreaterThanOrEqual(4.5);
     }
@@ -146,4 +150,17 @@ test('quiz options are shuffled per card, stably, as a permutation', () => {
   expect([...optionOrder('c07', 3)].sort()).toEqual([0, 1, 2]);
   const firsts = new Set(Array.from({ length: 30 }, (_, i) => optionOrder(`c${i}`, 3)[0]));
   expect(firsts.size).toBe(3);
+});
+
+test('ads wait until someone comes back after their first visit, and never wait otherwise', async () => {
+  await whenFirstVisitOver();
+  let started = false;
+  beginFirstVisit();
+  const waiting = whenFirstVisitOver().then(() => (started = true));
+  await Promise.resolve();
+  expect(started).toBe(false);
+  endFirstVisit();
+  await waiting;
+  expect(started).toBe(true);
+  await whenFirstVisitOver();
 });

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function finishIntro(page: Page) {
   await expect(page.getByTestId('intro')).toBeVisible();
-  for (let i = 0; i < 3; i++) await page.getByTestId('intro-next').click();
+  await page.getByTestId('intro-skip').click();
   await expect(page.getByTestId('ranking')).toBeVisible();
 }
 

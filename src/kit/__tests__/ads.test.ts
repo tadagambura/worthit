@@ -495,3 +495,20 @@ describe('ads manager', () => {
     expect(m.rewardedReady('arcade_double')).toBe(false);
   });
 });
+
+describe('Android permissions', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const withKcAds = require('../ads/plugin');
+  const blocked = (opts: object) => withKcAds({ name: 'x', slug: 'x', scheme: 'x', android: { blockedPermissions: ['a.b.C'] } }, opts).android.blockedPermissions as string[];
+  const unused = ['SYSTEM_ALERT_WINDOW', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE'].map((p) => `android.permission.${p}`);
+  const adId = 'com.google.android.gms.permission.AD_ID';
+  test('every app drops the ones it never uses and keeps its own list', () => {
+    expect(blocked({ tracking: true })).toEqual(['a.b.C', ...unused]);
+  });
+  test('an app can keep one it needs', () => {
+    expect(blocked({ keep: [unused[2]] })).toEqual(['a.b.C', unused[0], unused[1]]);
+  });
+  test('family apps also drop the advertising id', () => {
+    expect(blocked({ tracking: false, family: true })).toEqual(['a.b.C', ...unused, adId]);
+  });
+});

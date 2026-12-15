@@ -34,7 +34,7 @@ export function Gate({ tier, title, reason, children, fallback }: { tier: Tier; 
       {fallback ?? (
         <Card testID={`gate-${tier}`}>
           <Row gap={8}>
-            <Ionicons name="lock-closed" size={18} color={c.primary} />
+            <Ionicons name="lock-closed" size={18} color={c.link} />
             <Strong style={{ flex: 1 }}>{title}</Strong>
             <Muted>{TIER_LABEL[tier]}</Muted>
           </Row>

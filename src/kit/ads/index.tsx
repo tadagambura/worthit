@@ -23,7 +23,7 @@ import { sdk } from './sdk';
 import type { SdkEvent } from './sdk.types';
 import { envUnits } from './units';
 import { SdkBanner, SdkNative, viewsSupported } from './views';
-import { whenStartupDone } from '../startup/state';
+import { endFirstVisit, whenFirstVisitOver, whenStartupDone } from '../startup/state';
 
 const PLATFORM = Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'web';
 /** Shows dashed placeholders where ads go, on web, for checking placements: EXPO_PUBLIC_ADS_PREVIEW=1. */
@@ -71,15 +71,26 @@ export function AdsProvider({ app, children }: { app: string; children: ReactNod
     if (ready) m.setPremium(isPremium);
   }, [m, ready, isPremium]);
 
-  // Consent and ads start after onboarding, so the first thing anyone sees is the app, not a form.
+  // Consent and ads start after the first visit, so a form never covers the first thing someone came to do.
   useEffect(() => {
     // Not before the start-up animation ends: the app-open ad would cover it.
-    if (ready && !isPremium && onboarded) void whenStartupDone().then(() => m.start());
+    if (!ready || isPremium || !onboarded) return;
+    let stale = false; // Premium bought while waiting: never ask them about ads.
+    void whenStartupDone().then(whenFirstVisitOver).then(() => {
+      if (!stale) void m.start();
+    });
+    return () => {
+      stale = true;
+    };
   }, [m, ready, isPremium, onboarded]);
 
   useEffect(() => {
     if (PLATFORM === 'web') return;
+    let leftAt = Infinity;
     const state = AppState.addEventListener('change', (s) => {
+      if (s === 'background') leftAt = Date.now();
+      // A minute away counts as coming back. Less is the phone's PIN screen, a photo picker or a share sheet.
+      else if (s === 'active' && Date.now() - leftAt >= 60_000) endFirstVisit();
       if (s === 'background') m.onBackground();
       // A beat later, so a notification tap or deep link is known before deciding on an app-open ad.
       else if (s === 'active') setTimeout(() => void m.onForeground(), 800);
@@ -207,7 +218,7 @@ function HouseStrip({ app, placement, height, seed }: { app: string; placement: 
         <Text style={{ color: c.text, fontWeight: '700', flex: 1 }} numberOfLines={1}>
           Go ad-free with Premium
         </Text>
-        <Text style={{ color: c.primary, fontWeight: '800' }}>See plans</Text>
+        <Text style={{ color: c.link, fontWeight: '800' }}>See plans</Text>
       </Pressable>
       <PaywallSheet visible={paywall} onClose={() => setPaywall(false)} reason="Premium removes every ad, in every corner of the app." />
     </>

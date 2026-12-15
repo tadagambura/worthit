@@ -1,5 +1,5 @@
 // Kaotic Chainz app kit: generated copy. Edit in app-portfolio/kit, then run scripts/sync-kit.sh.
-import { allAccessSteps, Billing, classifyError, testClient, type BillingClient, type Product } from '../billing';
+import { allAccessSteps, Billing, classifyError, loadStoreProducts, testClient, type BillingClient, type Product } from '../billing';
 import { canPlayGame, canUse, checkPurchase, crossAppOffer, EMPTY_SNAPSHOT, lineForTier, resolveAccess, type EntitlementRecord, type Snapshot } from '../entitlements';
 import {
   andList,
@@ -412,6 +412,15 @@ describe('billing service with the test store', () => {
     await billing.getCustomerInfo();
     fail = true;
     expect(resolveAccess(await billing.getCustomerInfo(), 'stackup').premium).toBe(true);
+  });
+  test('nothing on sale yet reads as coming soon, not as a connection problem', async () => {
+    const answer = (r: () => Promise<Product[]>) => loadStoreProducts({ getProducts: r }, 'stackup', GAMES);
+    expect((await answer(async () => [])).status).toBe('soon');
+    expect((await answer(() => Promise.reject({ code: '23' }))).status).toBe('soon');
+    expect((await answer(() => Promise.reject({ code: '10' }))).status).toBe('error');
+    expect((await answer(() => Promise.reject(new Error('offline')))).status).toBe('error');
+    const { billing } = make();
+    expect((await loadStoreProducts(billing, 'stackup', GAMES)).status).toBe('ready');
   });
   test('release builds without keys never pretend to charge', async () => {
     const billing = new Billing(testClient('stackup', false));

@@ -9,7 +9,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState, Linking, Platform } from 'react-native';
 import { track } from './analytics';
 import { paidGameIds } from './arcade/registry';
-import { allAccessSteps, Billing, type BillingMode, type Product, type PurchaseResult, type TestControls } from './billing';
+import { allAccessSteps, Billing, loadStoreProducts, type BillingMode, type Product, type ProductsState, type PurchaseResult, type TestControls } from './billing';
 import { canPlayGame, canUse, checkPurchase, EMPTY_SNAPSHOT, resolveAccess, type Access, type Snapshot, type Tier } from './entitlements';
 import { ENT, type ProductLine } from './plans';
 import { codeMatches, reviewerHash, reviewerKey, withReviewerAccess } from './reviewer';
@@ -17,8 +17,6 @@ import { kv } from './storage';
 
 /** Kept for older call sites: the mode the paywall shows. */
 export type PremiumMode = BillingMode;
-
-type ProductsState = { status: 'idle' | 'loading' | 'ready' | 'error'; items: Product[] };
 
 export type PremiumValue = {
   mode: BillingMode;
@@ -150,12 +148,7 @@ export function PremiumProvider({
     if (st === 'loading' || (st === 'ready' && loadedGames.current === games.length)) return;
     setProducts({ status: 'loading', items: [] });
     loadedGames.current = games.length;
-    try {
-      const items = await billing.getProducts(app, games);
-      setProducts({ status: items.length ? 'ready' : 'error', items });
-    } catch {
-      setProducts({ status: 'error', items: [] });
-    }
+    setProducts(await loadStoreProducts(billing, app, games));
   }, [billing, app]);
 
   // Checks against the snapshot it is given, so a two-step purchase checks step two against step one's result.

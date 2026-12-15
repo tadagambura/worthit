@@ -96,6 +96,22 @@ export function classifyError(e: unknown): PurchaseResult {
   }
 }
 
+export type ProductsState = { status: 'idle' | 'loading' | 'ready' | 'soon' | 'error'; items: Product[] };
+
+/**
+ * What the paywall should show. 'soon' means the store answered but nothing is on sale yet
+ * (RevenueCat reports that as a configuration error), so nobody is told to check their connection.
+ */
+export async function loadStoreProducts(billing: Pick<Billing, 'getProducts'>, app: string, games: readonly string[] = []): Promise<ProductsState> {
+  try {
+    const items = await billing.getProducts(app, games);
+    return { status: items.length ? 'ready' : 'soon', items };
+  } catch (e) {
+    const code = (e as { code?: string | number } | null)?.code;
+    return { status: code != null && String(code) === RC.config ? 'soon' : 'error', items: [] };
+  }
+}
+
 // ---------- the service ----------
 
 /**

@@ -8,6 +8,7 @@
 // - Google's SKAdNetwork ids for iOS install attribution (better iOS eCPMs).
 // - The ATT purpose string, only for apps allowed to ask (never family apps).
 // - URL-scheme queries so cross-promotion can skip KC apps already installed.
+// - Android permissions no KC app uses are removed (drawing over other apps, shared storage).
 // - Family apps: the Android advertising-id permission is removed.
 // - Android release builds: R8 keep rules for the UMP consent SDK and WorkManager's database.
 const fs = require('fs');
@@ -32,6 +33,11 @@ const KC_SCHEMES = [
   'stackup', 'worthit', 'afterhours', 'thirsty', 'loopday', 'kidquest', 'flipped', 'shiftledger', 'reset',
   'grannysvault', 'braindump', 'plateweek', 'daymark', 'keepit', 'studysprint', 'pawplan', 'tripsplit',
 ];
+
+// Expo's template and expo-file-system ask for these. No KC app draws over other apps, and exports and
+// the photo picker need no storage permission. `keep` is for an app that does need one: taking photos on
+// Android 9 and older needs WRITE_EXTERNAL_STORAGE (Thirsty).
+const UNUSED_PERMISSIONS = ['SYSTEM_ALERT_WINDOW', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE'].map((p) => `android.permission.${p}`);
 
 const AD_ID = 'com.google.android.gms.permission.AD_ID';
 // R8 rules for Android release builds (minified, R8 full mode).
@@ -60,7 +66,7 @@ function appIds() {
   return { android: env.android || GOOGLE_SAMPLE_APP_IDS.android, ios: env.ios || GOOGLE_SAMPLE_APP_IDS.ios };
 }
 
-function withKcAds(config, { tracking = true, family = false } = {}) {
+function withKcAds(config, { tracking = true, family = false, keep = [] } = {}) {
   const ids = appIds();
   const own = config.scheme;
   const schemes = KC_SCHEMES.filter((s) => s !== own);
@@ -83,9 +89,8 @@ function withKcAds(config, { tracking = true, family = false } = {}) {
   plist.LSApplicationQueriesSchemes = [...new Set([...(plist.LSApplicationQueriesSchemes || []), ...schemes])].slice(0, 50);
   config.ios = { ...config.ios, infoPlist: plist };
 
-  if (family) {
-    config.android = { ...config.android, blockedPermissions: [...new Set([...((config.android && config.android.blockedPermissions) || []), AD_ID])] };
-  }
+  const blocked = [...((config.android && config.android.blockedPermissions) || []), ...UNUSED_PERMISSIONS.filter((p) => !keep.includes(p)), ...(family ? [AD_ID] : [])];
+  config.android = { ...config.android, blockedPermissions: [...new Set(blocked)] };
 
   config = withAndroidManifest(config, (c) => {
     const manifest = c.modResults.manifest;
@@ -118,5 +123,6 @@ function withKcAds(config, { tracking = true, family = false } = {}) {
 }
 
 module.exports = withKcAds;
+module.exports.UNUSED_PERMISSIONS = UNUSED_PERMISSIONS;
 module.exports.SKADNETWORK_IDS = SKADNETWORK_IDS;
 module.exports.GOOGLE_SAMPLE_APP_IDS = GOOGLE_SAMPLE_APP_IDS;
