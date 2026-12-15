@@ -10,6 +10,7 @@ import { track } from './analytics';
 import { formatDay, todayKey, type DayKey } from './dates';
 import { PaywallSheet } from './Paywall';
 import { usePremium } from './premium';
+import { spoken } from './spoken';
 import { persisted } from './store';
 import { useTheme } from './theme';
 import { Body, Button, Card, Chip, EmptyState, H2, Muted, Note, ProgressBar, Row, Section, Sheet, Stack, Strong, Toggle } from './ui';
@@ -166,7 +167,7 @@ export function CardLibrary({ pack, app, relevant, relevantLabel }: { pack: Card
           return (
             <Fragment key={x.id}>
             {i === NATIVE_AD_AFTER ? <NativeAdCard placement="learn_native" /> : null}
-            <Card onPress={() => (locked ? setPaywall(true) : setOpen(x))} testID={`card-${x.id}`} accessibilityLabel={`${x.title}${locked ? ', Premium' : read ? ', read' : ''}`}>
+            <Card onPress={() => (locked ? setPaywall(true) : setOpen(x))} testID={`card-${x.id}`} accessibilityLabel={spoken(x.title, x.topic, locked ? 'Premium' : read && 'Read', !locked && st.saved.includes(x.id) && 'Saved')}>
               <Row style={{ justifyContent: 'space-between' }}>
                 <Strong style={{ flex: 1 }}>{`${read ? '✓ ' : ''}${x.title}`}</Strong>
                 <Text style={{ color: c.textMuted }}>{locked ? '🔒' : st.saved.includes(x.id) ? '★' : ''}</Text>

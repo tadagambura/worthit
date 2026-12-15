@@ -61,3 +61,33 @@ test('the welcome asks for nothing, and the keyboard goes to its button, not the
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('intro')).toHaveCount(0);
 });
+
+// Voice control: people say the words they can see, so a control's spoken name must contain them (WCAG 2.5.3).
+// Icons and emoji don't count as words.
+const unspoken = (page: Page) =>
+  page.evaluate(() => {
+    const words = (s: string | null) => ` ${(s ?? '').toLowerCase().match(/[\p{L}\p{N}£%+]+/gu)?.join(' ') ?? ''} `;
+    return [...document.querySelectorAll<HTMLElement>('[aria-label]:is([role=button],[role=link],[role=radio],[role=checkbox],[role=switch])')]
+      .filter((e) => !words(e.getAttribute('aria-label')).includes(words(e.innerText)) && words(e.innerText).trim())
+      .map((e) => `"${e.getAttribute('aria-label')}" is shown as "${e.innerText}"`);
+  });
+
+test('every control can be used by saying what it shows', async ({ page }) => {
+  const go = async (path: string) => {
+    await page.goto(path);
+    if (home === 'lock' && path !== '/') await page.getByTestId('unlock').click(); // the vault locks on every load
+  };
+  await welcome(page);
+  expect(await unspoken(page)).toEqual([]);
+  await page.getByTestId('intro-start').click();
+  await expect(page.getByTestId('intro')).toHaveCount(0);
+  for (const [path, ready] of [['/', home], ['/settings', 'settings-premium'], ['/arcade', 'arcade']]) {
+    await go(path);
+    await expect(page.getByTestId(ready)).toBeVisible();
+    expect(await unspoken(page), path).toEqual([]);
+  }
+  await go('/settings');
+  await page.getByTestId('settings-premium').click();
+  await expect(page.getByTestId('plan-annual')).toBeVisible();
+  expect(await unspoken(page), 'paywall').toEqual([]);
+});
