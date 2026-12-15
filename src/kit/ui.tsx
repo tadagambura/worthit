@@ -480,5 +480,5 @@ const styles = StyleSheet.create({
   knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#fff' },
   empty: { alignItems: 'center', gap: 10, paddingVertical: 32, paddingHorizontal: 16 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 16, maxHeight: '92%' },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 16, paddingHorizontal: 20, maxHeight: '92%' },
 });
