@@ -4,6 +4,7 @@ import { Text } from 'react-native';
 import { AdBanner } from '@/kit/ads';
 import { PaywallSheet } from '@/kit/Paywall';
 import { usePremium } from '@/kit/premium';
+import { spoken } from '@/kit/spoken';
 import { Button, Card, EmptyState, H1, Muted, Row, Screen, Section, Stack, Strong } from '@/kit/ui';
 import { headline } from '@/domain/clarity';
 import { FREE_PEOPLE } from '@/brand';
@@ -33,7 +34,7 @@ export default function People() {
             {active.map((p) => {
               const h = headline(patternOf(p), p.nickname);
               return (
-                <Card key={p.id} onPress={() => router.push(`/person/${p.id}`)} testID={`person-${p.nickname}`} accessibilityLabel={`${p.nickname}. ${h.text}`}>
+                <Card key={p.id} onPress={() => router.push(`/person/${p.id}`)} testID={`person-${p.nickname}`} accessibilityLabel={spoken(p.nickname, h.text)}>
                   <Row gap={12}>
                     <Text style={{ fontSize: 30 }}>{p.emoji}</Text>
                     <Stack gap={2} style={{ flex: 1 }}>

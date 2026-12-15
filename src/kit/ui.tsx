@@ -20,6 +20,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { tap } from './haptics';
+import { spoken } from './spoken';
 import { useTheme } from './theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -330,8 +331,7 @@ export function Toggle({ label, value, onChange, hint, testID }: { label: string
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
       aria-checked={value}
-      accessibilityLabel={label}
-      accessibilityHint={hint}
+      accessibilityLabel={spoken(label, hint)}
       onPress={() => {
         tap();
         onChange(!value);
@@ -364,7 +364,7 @@ export function ListRow({ title, subtitle, right, icon, onPress, testID, danger 
   );
   if (!onPress) return <View style={styles.listRow} testID={testID}>{content}</View>;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title} onPress={onPress} style={({ pressed }) => [styles.listRow, pressed && { opacity: 0.7 }]} testID={testID}>
+    <Pressable accessibilityRole="button" accessibilityLabel={spoken(title, subtitle)} onPress={onPress} style={({ pressed }) => [styles.listRow, pressed && { opacity: 0.7 }]} testID={testID}>
       {content}
     </Pressable>
   );

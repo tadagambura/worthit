@@ -15,6 +15,7 @@ import { TEST_MODE } from '../env';
 import { PaywallSheet } from '../Paywall';
 import { prefsStore } from '../prefs';
 import { usePremium } from '../premium';
+import { spoken } from '../spoken';
 import { useTheme } from '../theme';
 import { swatch } from '../themes';
 import { HOUSE_APPS, pickHouseApp } from './config';
@@ -191,7 +192,7 @@ function HouseStrip({ app, placement, height, seed }: { app: string; placement: 
           void Linking.openURL(withRef(pick.url, app, placement));
         }}
         accessibilityRole="link"
-        accessibilityLabel={`From Kaotic Chainz: ${pick.name}. ${pick.line}`}
+        accessibilityLabel={spoken(pick.name, pick.line, 'KC app', 'From Kaotic Chainz')}
         style={[styles.strip, { height, borderRadius: radius, backgroundColor: c.surfaceAlt }]}
         testID="house-ad"
       >
@@ -213,7 +214,7 @@ function HouseStrip({ app, placement, height, seed }: { app: string; placement: 
   // No other KC app to suggest yet: the space promotes going ad-free instead.
   return (
     <>
-      <Pressable onPress={() => setPaywall(true)} accessibilityRole="button" accessibilityLabel="Go ad-free with Premium" style={[styles.strip, { height, borderRadius: radius, backgroundColor: c.surfaceAlt }]} testID="house-premium">
+      <Pressable onPress={() => setPaywall(true)} accessibilityRole="button" accessibilityLabel="Go ad-free with Premium. See plans" style={[styles.strip, { height, borderRadius: radius, backgroundColor: c.surfaceAlt }]} testID="house-premium">
         <Text style={{ fontSize: 20 }}>✨</Text>
         <Text style={{ color: c.text, fontWeight: '700', flex: 1 }} numberOfLines={1}>
           Go ad-free with Premium

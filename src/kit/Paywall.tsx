@@ -18,6 +18,7 @@ import { checkPurchase } from './entitlements';
 import { useFeedback } from './feedback';
 import { andList, annualSavingPercent, appName, gameKey, gamesValue, LINE_COPY, monthlyEquivalent, periodLabel, type BillingPeriod, type ProductLine } from './plans';
 import { usePremium } from './premium';
+import { spoken } from './spoken';
 import { useTheme } from './theme';
 import { Body, Button, H2, Muted, Note, Row, Segmented, Sheet, Stack, Strong } from './ui';
 
@@ -149,13 +150,17 @@ export function PaywallSheet({
     <View accessibilityRole="radiogroup" accessibilityLabel="Billing period" style={{ gap: 8 }}>
       {[annual, monthly].map((p) => {
         const on = p.period === period;
+        const detail =
+          p.period === 'annual' && p.priceMinor
+            ? `Works out at ${monthlyEquivalent(p.priceMinor)} a month${saving ? `, ${saving}% less than monthly` : ''}. Billed yearly.`
+            : 'Billed every month.';
         return (
           <Pressable
             key={p.period}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
             aria-checked={on}
-            accessibilityLabel={`${p.period === 'monthly' ? 'Monthly' : 'Yearly'}, ${priceLine(p)}`}
+            accessibilityLabel={spoken(p.period === 'monthly' ? 'Monthly' : 'Yearly', priceLine(p), detail)}
             onPress={() => setPeriod(p.period as SubPeriod)}
             testID={`plan-${p.period}`}
             style={{ borderWidth: 2, borderColor: on ? c.primary : c.border, borderRadius: radius, padding: 14, backgroundColor: c.surface }}
@@ -164,11 +169,7 @@ export function PaywallSheet({
               <Strong>{p.period === 'monthly' ? 'Monthly' : 'Yearly'}</Strong>
               <Strong>{priceLine(p)}</Strong>
             </Row>
-            {p.period === 'annual' && p.priceMinor ? (
-              <Muted>{`Works out at ${monthlyEquivalent(p.priceMinor)} a month${saving ? `, ${saving}% less than monthly` : ''}. Billed yearly.`}</Muted>
-            ) : (
-              <Muted>Billed every month.</Muted>
-            )}
+            <Muted>{detail}</Muted>
           </Pressable>
         );
       })}

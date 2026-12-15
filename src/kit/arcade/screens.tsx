@@ -13,6 +13,7 @@ import { lineForTier, type Tier } from '../entitlements';
 import { gameKey } from '../plans';
 import { PaywallSheet } from '../Paywall';
 import { usePremium } from '../premium';
+import { spoken } from '../spoken';
 import { useTheme } from '../theme';
 import { Body, Button, Card, H1, Muted, Note, Row, Screen, Section, Stack, Strong } from '../ui';
 import { DownloadsCard } from './downloads';
@@ -65,6 +66,7 @@ export function ArcadeHome() {
   const daily = dailyGame(catalog, todayKey(), canPlay);
   const priceOf = (g: GameMeta) => products.items.find((p) => p.line === 'game' && p.gameId === gameKey(g.id))?.priceString;
   const dailyDone = wallet.dailyDone === todayKey();
+  const bonusLine = isPremium ? `Subscriber bonus, no ads. ${freeGemsLeft} left today.` : `Watch a short ad to claim. Optional. ${freeGemsLeft} left today.`;
 
   const open = (g: GameMeta, isDaily = false) => {
     if (!canPlay(g)) return setPaywall(g);
@@ -87,7 +89,7 @@ export function ArcadeHome() {
       <Muted>{`Quick games, 30 to 60 seconds each. Win ${catalog.currency.name.toLowerCase()} as you play; soon you can swap them for ${catalog.unlocks}.`}</Muted>
 
       {daily ? (
-        <Card tone="primary" onPress={() => open(daily, true)} testID="arcade-daily" accessibilityLabel={`Daily challenge: ${daily.name}`}>
+        <Card tone="primary" onPress={() => open(daily, true)} testID="arcade-daily" accessibilityLabel={spoken(dailyDone ? 'Daily challenge: done today' : 'Daily challenge: double rewards', daily.name)}>
           <Text style={{ color: c.primaryText, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase', fontSize: 12 }}>{dailyDone ? 'Daily challenge: done today' : 'Daily challenge: double rewards'}</Text>
           <Text style={{ color: c.primaryText, fontSize: 22, fontWeight: '800' }}>{`${daily.emoji} ${daily.name}`}</Text>
         </Card>
@@ -96,7 +98,7 @@ export function ArcadeHome() {
       {freeGemsLeft > 0 && (isPremium || bonus.ready) ? (
         <Card
           testID="arcade-bonus"
-          accessibilityLabel={isPremium ? `Claim ${GEMS.perReward} gems` : `Free gems: ${GEMS.perReward} gems for watching a short ad. Optional.`}
+          accessibilityLabel={spoken(`Free gems: +${GEMS.perReward}`, bonusLine)}
           onPress={async () => {
             if (claiming) return;
             setClaiming(true);
@@ -109,7 +111,7 @@ export function ArcadeHome() {
             <Text style={{ fontSize: 28 }}>💎</Text>
             <View style={{ flex: 1 }}>
               <Strong>{`Free gems: +${GEMS.perReward} 💎`}</Strong>
-              <Muted>{isPremium ? `Subscriber bonus, no ads. ${freeGemsLeft} left today.` : `Watch a short ad to claim. Optional. ${freeGemsLeft} left today.`}</Muted>
+              <Muted>{bonusLine}</Muted>
             </View>
           </Row>
         </Card>
@@ -142,8 +144,9 @@ export function ArcadeHome() {
             const badge = g.tier === 'arcade' ? (priceOf(g) ?? 'Locked') : TIER_BADGE[g.tier];
             const state = g.mechanic === 'route' ? 'bundled' : packState(catalog.app, g, bundled);
             const best = wallet.best[g.id];
+            const status = [best != null ? `Best ${best}` : null, !locked && state === 'remote' && g.pack ? `Download ${kb(g.pack.bytes)}` : null, !locked && state === 'cached' ? 'Downloaded' : null].filter(Boolean).join(' · ');
             return (
-              <Card key={g.id} onPress={() => open(g)} testID={`game-${g.id}`} accessibilityLabel={`${g.name}. ${g.how}${locked ? `. Locked, ${badge}` : ''}`}>
+              <Card key={g.id} onPress={() => open(g)} testID={`game-${g.id}`} accessibilityLabel={spoken(g.name, locked ? badge : g.flagship && 'Flagship', g.how, status, locked && 'Locked')}>
                 <Row gap={12} style={{ alignItems: 'flex-start' }}>
                   <View style={{ width: 52, height: 52, borderRadius: radius, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
                     <Text style={{ fontSize: 28 }}>{g.emoji}</Text>
@@ -161,7 +164,7 @@ export function ArcadeHome() {
                       ) : null}
                     </Row>
                     <Muted numberOfLines={2}>{g.how}</Muted>
-                    <Muted>{[best != null ? `Best ${best}` : null, !locked && state === 'remote' && g.pack ? `Download ${kb(g.pack.bytes)}` : null, !locked && state === 'cached' ? 'Downloaded' : null].filter(Boolean).join(' · ')}</Muted>
+                    <Muted>{status}</Muted>
                   </View>
                 </Row>
               </Card>
@@ -243,7 +246,7 @@ export function ArcadeEntry() {
   if (!reg) return null;
   const { catalog } = reg;
   return (
-    <Card onPress={() => router.push('/arcade' as never)} testID="arcade-entry" accessibilityLabel={`${catalog.title}: ${catalog.games.length} quick games`}>
+    <Card onPress={() => router.push('/arcade' as never)} testID="arcade-entry" accessibilityLabel={spoken(catalog.title, `${catalog.games.length} quick games · ${balance} ${catalog.currency.name.toLowerCase()}`)}>
       <Row gap={12}>
         <Text style={{ fontSize: 30 }}>{catalog.emoji}</Text>
         <View style={{ flex: 1 }}>
