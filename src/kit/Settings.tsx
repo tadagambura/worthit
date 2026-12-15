@@ -21,7 +21,7 @@ import { useTheme } from './theme';
 import { swatch, themeIsFree, THEMES } from './themes';
 import { Pressable, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Body, Card, Chip, Divider, H1, ListRow, Muted, Note, Row, Screen, Section, Toggle } from './ui';
+import { Body, Button, Card, Chip, Divider, Field, H1, ListRow, Muted, Note, Row, Screen, Section, Sheet, Toggle } from './ui';
 
 const HOURS = [7, 8, 9, 12, 17, 19, 21];
 const WEEKDAYS = [
@@ -37,7 +37,10 @@ const label = (h: number) => (h === 12 ? '12pm' : h < 12 ? `${h}am` : `${h - 12}
 
 export function KitSettings({ children, reminder, onDataDeleted }: { children?: ReactNode; reminder?: { title: string; body: string; explain: string; weekly?: boolean }; onDataDeleted?: () => void }) {
   const { brand, themeId, chosenTheme, c } = useTheme();
-  const { isPremium, mode, restore, access, manageSubscriptions, test } = usePremium();
+  const { isPremium, mode, restore, access, manageSubscriptions, test, reviewerCodeEnabled, reviewer, unlockWithCode } = usePremium();
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [code, setCode] = useState('');
+  const [codeError, setCodeError] = useState<string | null>(null);
   const { toast, confirm } = useFeedback();
   const usePrefs = prefsStore(brand.slug);
   const prefs = usePrefs();
@@ -111,7 +114,7 @@ export function KitSettings({ children, reminder, onDataDeleted }: { children?: 
           <ListRow
             icon="star-outline"
             title={isPremium ? (access.premiumSource === 'all_access' ? 'Premium is on (KC All Access)' : 'Premium is on') : `${brand.name} Premium`}
-            subtitle={isPremium ? (mode === 'test' ? 'Test mode' : 'Thank you!') : access.expired.length ? 'Your subscription ended. Your data is all still here.' : brand.premiumPerks[0]}
+            subtitle={isPremium ? (reviewer ? 'Unlocked with an access code' : mode === 'test' ? 'Test mode' : 'Thank you!') : access.expired.length ? 'Your subscription ended. Your data is all still here.' : brand.premiumPerks[0]}
             onPress={() => setPaywall('app_premium')}
             testID="settings-premium"
           />
@@ -145,6 +148,12 @@ export function KitSettings({ children, reminder, onDataDeleted }: { children?: 
               toast(r.message);
             }}
           />
+          {reviewerCodeEnabled && !reviewer ? (
+            <>
+              <Divider />
+              <ListRow icon="key-outline" title="Enter access code" subtitle="For app store reviewers" onPress={() => setCodeOpen(true)} testID="settings-access-code" />
+            </>
+          ) : null}
           {(access.appPremium || access.allAccess) && mode === 'live' ? (
             <>
               <Divider />
@@ -308,6 +317,33 @@ export function KitSettings({ children, reminder, onDataDeleted }: { children?: 
         </Section>
       ) : null}
 
+      <Sheet visible={codeOpen} onClose={() => setCodeOpen(false)} title="Enter access code" testID="access-code-sheet">
+        <Muted>Unlocks every paid feature on this device, for app store review.</Muted>
+        <Field
+          label="Access code"
+          value={code}
+          onChangeText={(t) => {
+            setCode(t);
+            setCodeError(null);
+          }}
+          autoCapitalize="none"
+          autoCorrect={false}
+          secureTextEntry
+          error={codeError}
+          testID="access-code-input"
+        />
+        <Button
+          title="Unlock"
+          testID="access-code-submit"
+          onPress={() => {
+            if (unlockWithCode(code)) {
+              setCode('');
+              setCodeOpen(false);
+              toast('Unlocked: every paid feature is on for this device.');
+            } else setCodeError("That code didn't work. Check it and try again.");
+          }}
+        />
+      </Sheet>
       <PaywallSheet visible={!!paywall} onClose={() => setPaywall(false)} line={paywall || 'app_premium'} />
       <Body> </Body>
     </Screen>

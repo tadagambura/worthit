@@ -12,6 +12,8 @@ import { paidGameIds } from './arcade/registry';
 import { allAccessSteps, Billing, type BillingMode, type Product, type PurchaseResult, type TestControls } from './billing';
 import { canPlayGame, canUse, checkPurchase, EMPTY_SNAPSHOT, resolveAccess, type Access, type Snapshot, type Tier } from './entitlements';
 import { ENT, type ProductLine } from './plans';
+import { codeMatches, reviewerHash, reviewerKey, withReviewerAccess } from './reviewer';
+import { kv } from './storage';
 
 /** Kept for older call sites: the mode the paywall shows. */
 export type PremiumMode = BillingMode;
@@ -47,6 +49,12 @@ export type PremiumValue = {
   pending: boolean;
   /** Only in test mode: simulate expiry, billing failures, cancellations. */
   test: TestControls | null;
+  /** Store reviewers: this build accepts an access code (Settings shows "Enter access code"). */
+  reviewerCodeEnabled: boolean;
+  /** Paid features are unlocked on this device by a reviewer access code. */
+  reviewer: boolean;
+  /** Checks a reviewer access code; on a match unlocks every paid feature on this device. */
+  unlockWithCode: (code: string) => boolean;
 };
 
 const Ctx = createContext<PremiumValue | null>(null);
@@ -80,6 +88,28 @@ export function PremiumProvider({
   productsRef.current = products;
   // How many games the last product load knew about: the arcade can register after a first load.
   const loadedGames = useRef(-1);
+  const hash = reviewerHash();
+  const [reviewer, setReviewer] = useState(() => {
+    try {
+      return !!hash && kv.get(reviewerKey(app)) === hash;
+    } catch {
+      return false;
+    }
+  });
+  const unlockWithCode = useCallback(
+    (code: string) => {
+      if (!codeMatches(code, hash)) return false;
+      try {
+        kv.set(reviewerKey(app), hash!);
+      } catch {
+        // Still unlocked for this session if storage is unavailable.
+      }
+      setReviewer(true);
+      track('purchase_restored', { mode: 'reviewer' });
+      return true;
+    },
+    [app, hash],
+  );
 
   const refresh = useCallback(async () => {
     setSnapshot(await billing.getCustomerInfo());
@@ -109,7 +139,10 @@ export function PremiumProvider({
     };
   }, [billing]);
 
-  const access = useMemo(() => resolveAccess(snapshot, app), [snapshot, app]);
+  const access = useMemo(() => {
+    const a = resolveAccess(snapshot, app);
+    return reviewer ? withReviewerAccess(a) : a;
+  }, [snapshot, app, reviewer]);
 
   const loadProducts = useCallback(async () => {
     const games = paidGameIds();
@@ -203,8 +236,11 @@ export function PremiumProvider({
       signOut,
       pending,
       test: billing.mode === 'test' ? (test ?? null) : null,
+      reviewerCodeEnabled: !!hash,
+      reviewer,
+      unlockWithCode,
     }),
-    [billing.mode, ready, access, snapshot, products, loadProducts, purchase, purchaseAllAccess, onSignIn, restore, refresh, manageSubscriptions, identify, signOut, pending, test],
+    [billing.mode, ready, access, snapshot, products, loadProducts, purchase, purchaseAllAccess, onSignIn, restore, refresh, manageSubscriptions, identify, signOut, pending, test, hash, reviewer, unlockWithCode],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

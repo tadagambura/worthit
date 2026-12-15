@@ -39,7 +39,7 @@ export const brand: Brand = {
     danger: '#FF8A80',
     focus: '#FF80AB',
   },
-  premiumPerks: ['Unlimited people (free has 3)', 'Patterns over months, not just weeks', 'Premium share cards as they launch', 'No ads, ever'],
+  premiumPerks: ['Unlimited people (free has 3)', 'Premium share cards as they launch', 'No ads, ever'],
   privacyUrl: 'https://kaoticchainz.com/privacy',
   termsUrl: 'https://kaoticchainz.com/terms',
   supportEmail: 'hello@kaoticchainz.com',
