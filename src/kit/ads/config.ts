@@ -135,14 +135,14 @@ export type HouseApp = { slug: string; name: string; line: string; emoji: string
 
 /** Every KC app that can be promoted. Only apps marked live in the remote config are shown. */
 export const HOUSE_APPS: HouseApp[] = [
-  { slug: 'stackup', name: 'StackUp', line: "Know what's safe to spend, then stack the rest", emoji: '🪙', theme: 'green' },
+  { slug: 'stackup', name: 'StackUp', line: "Know what's safe to spend, then stack the rest", emoji: '💰', theme: 'green' },
   { slug: 'loopday', name: 'LoopDay', line: 'Tiny habits that forgive you', emoji: '🔁', theme: 'orange' },
   { slug: 'flipped', name: 'Flipped', line: 'Know your real profit from reselling', emoji: '🏷️', theme: 'brown' },
   { slug: 'afterhours', name: 'AfterHours', line: 'Better questions for couples and friends', emoji: '🌙', theme: 'pink' },
   { slug: 'shiftledger', name: 'ShiftLedger', line: "Know what you'll actually be paid", emoji: '🧾', theme: 'navy' },
   { slug: 'worthit', name: 'WorthIt?', line: 'Is your situationship worth it?', emoji: '💭', theme: 'purple' },
   { slug: 'kidquest', name: 'KidQuest', line: 'Screen-free activity ideas in seconds', emoji: '🧭', theme: 'sky' },
-  { slug: 'thirsty', name: 'Thirsty', line: 'Keep your plants alive, and watch them grow', emoji: '🪴', theme: 'turquoise' },
+  { slug: 'thirsty', name: 'Thirsty', line: 'Keep your plants alive, and watch them grow', emoji: '🌿', theme: 'turquoise' },
   { slug: 'reset', name: 'Reset', line: 'Share the mental load at home', emoji: '🏡', theme: 'gold' },
   { slug: 'grannysvault', name: "Granny's Vault", line: 'Passwords and the "if anything happens" info', emoji: '🔐', theme: 'burgundy' },
   { slug: 'braindump', name: 'Brain Dump', line: 'Empty your head. It sorts itself.', emoji: '🧠', theme: 'lime' },
