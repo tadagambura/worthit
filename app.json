@@ -22,7 +22,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 1
     },
     "web": {
       "output": "single",
@@ -38,11 +39,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFF5F8",
+          "backgroundColor": "#151412",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120,
           "dark": {
-            "backgroundColor": "#0E1310"
+            "backgroundColor": "#151412"
           }
         }
       ],
